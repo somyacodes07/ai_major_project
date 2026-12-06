@@ -1,0 +1,825 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <title>ResolveAI - Final Report</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&family=Newsreader:opsz,wght@6..72,400;6..72,500&family=JetBrains+Mono&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --ink: #14161c;
+      --muted: #5b6275;
+      --line: #e2e5ec;
+      --accent: #4f6bed;
+      --soft: #f5f7fb
+    }
+
+    @page {
+      size: A4;
+      margin: 16mm 15mm
+    }
+
+    body {
+      font: 11pt/1.6 Newsreader, Georgia, serif;
+      color: var(--ink);
+      max-width: 820px;
+      margin: 32px auto;
+      padding: 0 20px;
+      background: #fff
+    }
+
+    h1, h2, h3, th, .kicker, .meta, .box b, figcaption, table, .grid2 {
+      font-family: 'Bricolage Grotesque', system-ui, sans-serif
+    }
+
+    .checklist td:last-child { white-space: nowrap }
+
+    h1 {
+      font-size: 28pt;
+      line-height: 1.1;
+      font-weight: 800;
+      letter-spacing: -.02em;
+      margin: 0 0 6px
+    }
+
+    h2 {
+      font-size: 15pt;
+      margin: 28px 0 8px;
+      padding-top: 6px;
+      border-top: 2px solid var(--ink);
+      break-after: avoid
+    }
+
+    h3 {
+      font-size: 11.5pt;
+      margin: 18px 0 6px;
+      break-after: avoid
+    }
+
+    p {
+      margin: 6px 0
+    }
+
+    .muted {
+      color: var(--muted)
+    }
+
+    .cover {
+      min-height: 88vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      break-after: page
+    }
+
+    .kicker {
+      font-size: 12pt;
+      color: var(--accent);
+      font-weight: 700;
+      margin-bottom: 10px
+    }
+
+    .meta {
+      display: grid;
+      grid-template-columns: 150px 1fr;
+      gap: 4px 12px;
+      margin-top: 28px;
+      font-size: 10.5pt
+    }
+
+    .meta div:nth-child(odd) {
+      color: var(--muted)
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 8px 0 12px;
+      font-size: 9.5pt
+    }
+
+    tr { break-inside: avoid }
+    thead, tr:first-child { break-after: avoid }
+
+    th,
+    td {
+      border-bottom: 1px solid var(--line);
+      padding: 6px 8px;
+      text-align: left;
+      vertical-align: top
+    }
+
+    th {
+      background: var(--soft);
+      font-weight: 600
+    }
+
+    code,
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 8.8pt
+    }
+
+    pre {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 8.3pt;
+      background: var(--soft);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 10px;
+      white-space: pre-wrap
+    }
+
+    figure {
+      margin: 12px 0;
+      break-inside: avoid
+    }
+
+    figure img {
+      width: 100%;
+      max-height: 118mm;
+      object-fit: contain;
+      border: 1px solid var(--line);
+      border-radius: 6px
+    }
+
+    figcaption {
+      font-size: 9pt;
+      color: var(--muted);
+      margin-top: 4px
+    }
+
+    .grid2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px
+    }
+
+    .box {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px 12px;
+      background: var(--soft);
+      break-inside: avoid
+    }
+
+    .box b {
+      display: block;
+      margin-bottom: 2px
+    }
+
+    ul {
+      margin: 4px 0 8px;
+      padding-left: 20px
+    }
+
+    .ok {
+      color: #108a52;
+      font-weight: 600
+    }
+
+    .print-hint {
+      background: #fff7e0;
+      border: 1px solid #f0d48a;
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 9.5pt
+    }
+
+    @media print {
+      .print-hint {
+        display: none
+      }
+
+      body {
+        margin: 0;
+        max-width: none
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <p class="print-hint">To export: <b>Cmd/Ctrl + P → Save as PDF</b> (A4, background graphics on). This banner is hidden
+    in the PDF.</p>
+
+  <section class="cover">
+    <div class="kicker">AI and Prompt Engineering, Case Study 50</div>
+    <h1>ResolveAI: an AI-based customer complaint resolution workflow</h1>
+    <p class="muted" style="font-size:13pt;max-width:60ch">Classify, prioritise and draft a reply for every complaint with a 3-prompt
+      chain, check the output with code, and send nothing until a human approves it.</p>
+    <div class="meta">
+      <div>Student</div>
+      <div>Somyajeet Singh</div>
+      <div>Roll no.</div>
+      <div>150096725043</div>
+      <div>Institute</div>
+      <div>School of Future Tech, ITM Skills University</div>
+      <div>AI models</div>
+      <div>Pluggable: Claude Opus 5.5 (<code>claude-opus-5-5</code>, schema-enforced), Google Gemini, Groq, OpenRouter,
+        Ollama or any OpenAI-compatible server, plus an offline demo engine</div>
+      <div>Stack</div>
+      <div>Python, FastAPI, SQLite, Server-Sent Events, HTML/CSS/JavaScript, pytest</div>
+      <div>Repository</div>
+      <div>https://github.com/somyacodes07/ai_tool_major_project</div>
+    </div>
+  </section>
+
+  <h2>1. Problem statement</h2>
+  <p>A service organisation receives complaints about <b>delayed delivery, product issues, payment problems and service
+      quality</b>. Each needs a different response and a different team. Reading, sorting and replying by hand is slow,
+    priorities are inconsistent, and urgent cases (safety, legal threats, double charges) can sit in the same queue as
+    minor feedback.</p>
+  <p><b>Goal:</b> build an AI workflow that classifies each complaint, decides its priority, and prepares a suggested
+    response and action items <b>for human approval</b>.</p>
+
+  <h2>2. Solution overview</h2>
+  <p>ResolveAI is a web app for a support team. An agent (or the customer form) logs a complaint. The AI reads it, sorts it, decides how urgent it is and drafts a reply with tasks for the right team. Plain code double-checks the draft. A person then edits, approves or asks for a redraft. An automation engine runs in the background: it takes complaints in from a customer portal, an email inbox and a webhook, sends receipts, reminders and surveys, alerts the team on critical cases, escalates missed deadlines and writes a daily report.</p>
+  <div class="grid2">
+    <div class="box"><b>1 · Intake</b>Form captures complaint details, customer category (New / Regular / Premium /
+      VIP), issue type, date, urgency, order ID and channel. Card numbers are masked before storage, so they never reach
+      the AI.</div>
+    <div class="box"><b>2 · Prompt chain (3 prompts)</b>Classify → Prioritise → Draft response. Each prompt receives the
+      JSON output of the earlier ones. Each output is forced to match a JSON Schema.</div>
+    <div class="box"><b>3 · Guardrails (code, no LLM)</b>10 deterministic checks: safety/legal ⇒ P1 floor, SLA matches
+      priority, PII masking, no ₹ promises, unclear ⇒ must ask questions, action items within SLA, and more.</div>
+    <div class="box"><b>4 · Human approval</b>Agent reviews, edits or rejects with feedback (the AI then redrafts). Only
+      approved replies reach the outbox. Every action is logged.</div>
+  </div>
+
+  <h2>3. Workflow diagram</h2>
+  <figure><img src="workflow.svg" alt="Workflow diagram">
+    <figcaption>Figure 1 - End-to-end workflow, status machine and automation layer.</figcaption>
+  </figure>
+
+  <h3>Status machine</h3>
+  <p class="mono">NEW → AI_PROCESSING → AWAITING_APPROVAL → (IN_PROGRESS | NEEDS_INFO) → RESOLVED</p>
+  <p>Invalid transitions (for example, resolving a complaint before any reply was approved) are refused by the server
+    with HTTP 409. This is covered by test TC5.</p>
+
+  <h2>4. Prompt engineering</h2>
+  <table>
+    <tr>
+      <th style="width:18%">Prompt</th>
+      <th>Purpose &amp; key techniques</th>
+      <th style="width:28%">Output (JSON schema)</th>
+    </tr>
+    <tr>
+      <td><b>System</b></td>
+      <td>Role (complaint assistant for a named company), house rules: never invent facts, never promise amounts, mask
+        PII, safety/legal is top risk, a human approves everything.</td>
+      <td>-</td>
+    </tr>
+    <tr>
+      <td><b>P1 Classify</b></td>
+      <td>Category definitions with examples of each. Customer's chosen issue type is a <i>hint</i>: model must
+        reclassify and explain if the text disagrees. Confidence score with an explicit "&lt;0.6 when unsure" rule.
+        Lists missing information.</td>
+      <td>category, secondary_category, sub_issue, reclassified + reason, sentiment, clarity, confidence, key_facts[],
+        missing_information[], summary</td>
+    </tr>
+    <tr>
+      <td><b>P2 Prioritise</b></td>
+      <td>Explicit <b>priority matrix</b> (P1-P4 with SLAs 4/12/48/72 h), "pick the highest that applies". Tier rule
+        (VIP +1 level). Customer urgency is a signal the model may override with a reason.</td>
+      <td>priority, priority_score, sla_hours, escalation_required, escalation_team, risk_flags[], urgency_override,
+        rationale</td>
+    </tr>
+    <tr>
+      <td><b>P3 Respond</b></td>
+      <td>Receives complaint + P1 + P2 outputs (prompt chaining). Writing constraints (first name, one-line
+        acknowledgement, what happens next and by when, 80-160 words). Unclear ⇒ ask questions, don't guess.
+        Compensation is a <i>suggestion for the human</i>, never in the customer text.</td>
+      <td>subject, response_draft, tone, requires_clarification, clarifying_questions[], action_items[{owner, task,
+        due_in_hours}], compensation_suggestion, internal_note</td>
+    </tr>
+  </table>
+  <p><b>Why a chain instead of one big prompt?</b> Each step is small and testable. The priority step reasons over a
+    structured classification, not raw text. The draft step can quote the SLA decided in step 2. A human who rejects the
+    draft only triggers prompt 3 again, which reuses steps 1-2.</p>
+  <p><b>Why structured outputs?</b> The workflow code reads fields like <code>priority</code> and <code>sla_hours</code>
+    directly. A schema-constrained response removes "the model returned slightly different JSON" failures.</p>
+  <p>The full prompts as sent and the generated responses for all 5 samples are in
+    <code>docs/prompts_and_responses.md</code>.
+  </p>
+
+  <h2>5. Implementation</h2>
+  <table>
+    <tr>
+      <th>Component</th>
+      <th>File</th>
+      <th>What it does</th>
+    </tr>
+    <tr>
+      <td>Prompts &amp; schemas</td>
+      <td class="mono">backend/prompts.py</td>
+      <td>System prompt, 3 stage prompts, 3 JSON schemas, SLA table</td>
+    </tr>
+    <tr>
+      <td>AI engines</td>
+      <td class="mono">backend/engines.py</td>
+      <td><b>ClaudeEngine</b> (Opus 5.5, structured outputs, server-side refusal fallback) and an offline
+        <b>DemoEngine</b> with the same interface, so the demo and tests run without internet
+      </td>
+    </tr>
+    <tr>
+      <td>Bring your own AI</td>
+      <td class="mono">backend/providers.py</td>
+      <td>Gemini, Groq, OpenRouter, Ollama or any OpenAI-compatible server with the user's own key. JSON mode + schema
+        in prompt, then validation, auto-repair and one retry. Keys live in server memory only</td>
+    </tr>
+    <tr>
+      <td>Guardrails</td>
+      <td class="mono">backend/guardrails.py</td>
+      <td>10 deterministic validation checks; can auto-correct (raise to P1, fix SLA, mask PII)</td>
+    </tr>
+    <tr>
+      <td>Workflow</td>
+      <td class="mono">backend/workflow.py</td>
+      <td>Intake + PII masking, prompt chain as a generator (streams progress), status machine, approvals,
+        regenerate-with-feedback, SLA watcher</td>
+    </tr>
+    <tr>
+      <td>Storage</td>
+      <td class="mono">backend/db.py</td>
+      <td>SQLite tables: <code>complaints</code>, <code>events</code> (audit log), <code>drafts</code> (versioned),
+        <code>outbox</code>
+      </td>
+    </tr>
+    <tr>
+      <td>API</td>
+      <td class="mono">backend/app.py</td>
+      <td>REST + Server-Sent Events for live progress, stats, CSV export</td>
+    </tr>
+    <tr>
+      <td>Dashboard</td>
+      <td class="mono">frontend/</td>
+      <td>Live pipeline view, Kanban approval queue, review drawer, outbox &amp; audit log</td>
+    </tr>
+  </table>
+
+  <h2>6. Working prototype</h2>
+<figure><img src="screenshots/00-home.jpg"><figcaption>Figure 2 - Home screen: a worked example shows what the AI does before anyone types.</figcaption></figure>
+  <figure><img src="screenshots/01-live-prompt-chain.jpg">
+    <figcaption>Figure 3 - Live prompt chain. The complaint is shown as a letter; the AI highlights facts and risk
+      words. A triage tag with the priority is pinned on the letter. Each step lights up as it finishes, and "See the prompt and JSON" shows exactly what was sent and returned.
+    </figcaption>
+  </figure>
+  <figure><img src="screenshots/02-approval-queue.jpg">
+    <figcaption>Figure 4 - Approval queue sorted by AI priority score, with risk flags and live SLA countdowns.
+    </figcaption>
+  </figure>
+  <figure><img src="screenshots/03-human-review-drawer.jpg">
+    <figcaption>Figure 5 - Human review. After approval a stamp records who approved it and when.</figcaption>
+  </figure>
+
+  <figure><img src="screenshots/06-choose-your-ai.jpg">
+    <figcaption>Figure 6 - Anyone can plug in their own free AI key (Gemini, Groq, OpenRouter) or a local Ollama model.
+      The key is tested with one call, then kept in memory only.</figcaption>
+  </figure>
+
+  <h2>7. Five complaint samples &amp; resolution records</h2>
+  <table>
+    <tr>
+      <th>ID</th>
+      <th>Sample</th>
+      <th>Selected</th>
+      <th>AI category</th>
+      <th>AI priority</th>
+      <th>Outcome</th>
+    </tr>
+    <tr>
+      <td>CMP-1001</td>
+      <td>Medicine order 6 days late</td>
+      <td>Delivery · High</td>
+      <td>delayed_delivery</td>
+      <td>P2 (essential item)</td>
+      <td>Edited + approved → resolved</td>
+    </tr>
+    <tr>
+      <td>CMP-1002</td>
+      <td>Laptop screen flickering</td>
+      <td>Delivery · Medium</td>
+      <td>product_issue <b>(reclassified)</b></td>
+      <td>P3</td>
+      <td>Approved → resolved</td>
+    </tr>
+    <tr>
+      <td>CMP-1003</td>
+      <td>VIP charged twice, threatens consumer court</td>
+      <td>Payment · Critical</td>
+      <td>payment_problem</td>
+      <td>P1 (legal + financial)</td>
+      <td>Supervisor edit → resolved</td>
+    </tr>
+    <tr>
+      <td>CMP-1004</td>
+      <td>Rude agent, call dropped 3 times</td>
+      <td>Service · Low</td>
+      <td>service_quality</td>
+      <td>P3</td>
+      <td>Approved → resolved</td>
+    </tr>
+    <tr>
+      <td>CMP-1005</td>
+      <td>"its not working again. fix it."</td>
+      <td>Not sure · Medium</td>
+      <td>unclear (conf. 0.35)</td>
+      <td>P3 (repeat contact)</td>
+      <td>Clarification sent → NEEDS_INFO</td>
+    </tr>
+  </table>
+  <p>Full records with complaint text, AI outputs, guardrail results, final reply and audit trail:
+    <code>docs/resolution_records.md</code>.
+  </p>
+
+  <h2>8. Output validation &amp; testing</h2>
+  <table>
+    <tr>
+      <th>Test</th>
+      <th>Scenario</th>
+      <th>What is verified</th>
+      <th>Result</th>
+    </tr>
+    <tr>
+      <td>TC1</td>
+      <td><b>Urgent</b>: VIP double charge ₹48,999, consumer-court threat, full card number in text</td>
+      <td>payment_problem, P1, 4h SLA, escalation, LEGAL_THREAT flag, card never stored or sent to AI, no ₹ promise in
+        draft</td>
+      <td class="ok">PASS</td>
+    </tr>
+    <tr>
+      <td>TC2</td>
+      <td><b>Unclear</b>: "its not working again. nobody is helping me. fix it."</td>
+      <td>category unclear, confidence &lt; 0.6, asks ≥2 clarifying questions, Order ID missing, guardrail warns
+        reviewer, status NEEDS_INFO after approval</td>
+      <td class="ok">PASS</td>
+    </tr>
+    <tr>
+      <td>TC3</td>
+      <td>Wrong issue type chosen (delivery) for a defective laptop</td>
+      <td>reclassified to product_issue, routed to quality team</td>
+      <td class="ok">PASS</td>
+    </tr>
+    <tr>
+      <td>TC4</td>
+      <td>Charger sparked/smoked but urgency set to "Low"</td>
+      <td>raised to P1, SAFETY_HAZARD flag, safety task created, draft says stop using it</td>
+      <td class="ok">PASS</td>
+    </tr>
+    <tr>
+      <td>TC5</td>
+      <td>Human gate &amp; tracking</td>
+      <td>nothing in outbox before approval; resolve-before-approve blocked; human edit saved as draft v2; reply in
+        outbox; full audit trail</td>
+      <td class="ok">PASS</td>
+    </tr>
+  </table>
+  <p>Automated suite: <code>pytest</code> runs these 5 cases plus 20 more checks (9 automation rules end to end, provider JSON repair and retry against
+    a fake Groq server, keyword false-positives, guardrail auto-raise, SLA watcher, regenerate-with-feedback versioning,
+    API + SSE end-to-end): <b class="ok">25/25 passed</b>. <code>scripts/run_live_eval.py</code> runs the same five
+    cases against the live model and writes <code>docs/test_results.md</code>.</p>
+
+  <h2>9. Automation</h2>
+  <p>An automation engine (<code>backend/automation.py</code>) runs inside the server every 5 seconds, with nobody
+    clicking anything. Complaints arrive through three customer channels, and the AI processes them on its own. Rules
+    then send emails, raise alerts, chase customers, escalate missed deadlines and write a daily report. The only step
+    that is never automatic is sending the AI's reply: a person approves it. Every rule can be switched off, and every
+    automatic action is written to a log.</p>
+
+  <h3>Channels that feed the workflow automatically</h3>
+  <table>
+    <tr><th>Channel</th><th>How it works</th></tr>
+    <tr><td>Customer portal (<code>/portal</code>)</td><td>The customer fills a form and gets a reference number and a private tracking page. The page updates by itself as the case moves, and the customer can answer questions there.</td></tr>
+    <tr><td>Email inbox (<code>inbox/</code> folder)</td><td>Any <code>.eml</code> or <code>.txt</code> file dropped here is read within 5 seconds. Name, email, order ID and urgency are taken from the email. If the subject contains a reference such as CMP-1005, the email is treated as the customer's answer to that complaint.</td></tr>
+    <tr><td>Webhook (<code>POST /api/intake</code>)</td><td>Other tools (Google Forms, Zapier, n8n or a website) can push complaints in as JSON.</td></tr>
+  </table>
+  <p>For complaints that arrive through these channels, the customer tier is looked up from customer records, so the customer doesn't have to choose it.</p>
+
+  <h3>Automation rules</h3>
+  <table>
+    <tr><th>Rule</th><th>When</th><th>Then (automatically)</th></tr>
+    <tr><td>Process new complaints</td><td>A complaint arrives from a channel</td><td>Run the three AI prompts and the safety checks. The draft then waits for an agent</td></tr>
+    <tr><td>Send a receipt</td><td>The AI finishes</td><td>Email the customer the reference number and the reply deadline</td></tr>
+    <tr><td>Alert on critical</td><td>The AI marks a complaint P1</td><td>Post an alert to Slack or Discord and assign a supervisor</td></tr>
+    <tr><td>Send approved replies</td><td>An agent approves</td><td>Email the reply and create the team's tasks</td></tr>
+    <tr><td>Chase silent customers</td><td>No answer to our questions for N minutes</td><td>Send a reminder, then close the case after a second wait</td></tr>
+    <tr><td>Re-read customer replies</td><td>The customer answers by email or in the portal</td><td>Add the answer to the complaint and run the AI again</td></tr>
+    <tr><td>Escalate missed deadlines</td><td>A deadline passes</td><td>Flag it, reassign it to a supervisor and alert the team</td></tr>
+    <tr><td>Ask for feedback</td><td>An agent resolves a complaint</td><td>Email a one-question satisfaction survey</td></tr>
+    <tr><td>Daily report</td><td>Every day at 18:00</td><td>Write <code>reports/digest-DATE.md</code> and post a summary</td></tr>
+  </table>
+  <p>Emails are sent for real when SMTP is configured (for example a Gmail app password). Otherwise they are kept in the outbox. Alerts go to any Slack or Discord incoming webhook. Status tracking and response-draft storage are also automatic: every step changes the complaint's status, writes an audit event, and saves draft versions (AI v1, human-edited v2), marked PENDING, SUPERSEDED or APPROVED.</p>
+
+  <h3>Automation evidence</h3>
+  <p>The run below happened with no clicks between steps. A customer email arrived, the AI processed it, a receipt went out, and the agent approved a reply that asked for details. The customer stayed silent, so a reminder was sent. When the customer emailed back, the AI re-read the complaint with the new details. Nine automated tests (<code>tests/test_automation.py</code>) check each rule.</p>
+  <figure><img src="screenshots/08-automation-log.jpg">
+    <figcaption>Figure 7 - The automation log: each line is an action the system took on its own.</figcaption>
+  </figure>
+  <figure><img src="screenshots/07-automation-rules.jpg">
+    <figcaption>Figure 8 - Automation tab: the rules with on/off switches and run counts, and live demo buttons.</figcaption>
+  </figure>
+  <figure><img src="screenshots/09-customer-portal.jpg">
+    <figcaption>Figure 9 - Customer portal: the complaint was received, processed and acknowledged automatically, and the tracking page updates by itself.</figcaption>
+  </figure>
+  <figure><img src="screenshots/04-outbox-and-audit.jpg">
+    <figcaption>Figure 10 - Sent emails and the full activity log.</figcaption>
+  </figure>
+
+  <h2>10. Human oversight - design decisions</h2>
+  <ul>
+    <li><b>No auto-send.</b> The AI only proposes. A named reviewer must approve, and the approver is recorded.</li>
+    <li><b>Explainability.</b> Priority always comes with a rationale. Reclassification and urgency overrides are shown
+      to the agent.</li>
+    <li><b>Low confidence is surfaced, not hidden.</b> Confidence under 0.6 or an unclear complaint triggers a reviewer
+      warning.</li>
+    <li><b>Code over model for hard rules.</b> Safety and legal cases cannot end below P1 even if the model under-rates
+      them (tested).</li>
+    <li><b>Feedback loop.</b> "Regenerate with feedback" passes the reviewer's note into prompt 3.</li>
+    <li><b>Privacy.</b> Card numbers are masked before storage and before any AI call.</li>
+    <li><b>Failure-safe.</b> If an AI stage errors or the model declines, the complaint goes to a human instead of being
+      dropped.</li>
+  </ul>
+
+  <h2>11. Limitations &amp; future work</h2>
+  <ul>
+    <li>WhatsApp and SMS channels, and lookups in a real CRM and order system (the demo uses a small built-in customer list).</li>
+    <li>Multilingual complaints (Hindi / Hinglish) and voice-call transcripts.</li>
+    <li>Measure accuracy on a larger labelled set, and track how often agents edit drafts to improve the prompts.</li>
+    <li>Role-based login for agents and supervisors.</li>
+  </ul>
+
+  <h2>12. How to run</h2>
+  <pre>python3 -m venv .venv &amp;&amp; source .venv/bin/activate
+pip install -r requirements.txt
+uvicorn backend.app:app --port 8000   # dashboard: localhost:8000
+                                      # customer portal: localhost:8000/portal
+                                      # automation starts by itself
+pytest -q                             # 25 tests
+python -m scripts.run_live_eval       # 5 test cases to docs/test_results.md
+python -m scripts.generate_records    # 5 records and prompts to docs/
+python -m scripts.capture_screenshots # sharp 2x screenshots (server running)
+python -m scripts.build_report        # this PDF</pre>
+  <p>To use a real AI, click <b>Change AI</b> in the app (Gemini, Groq, OpenRouter, Ollama or Claude), or set <code>ANTHROPIC_API_KEY</code>. For real email set <code>SMTP_HOST</code>, <code>SMTP_USER</code> and <code>SMTP_PASSWORD</code>. For alerts, paste a Slack or Discord webhook in the Automation tab.</p>
+
+  <h2>13. Deliverables checklist</h2>
+  <table class="checklist">
+    <tr><th>Required by the brief</th><th>Where it is</th><th>Status</th></tr>
+    <tr><td>Accept complaint details, customer category, issue type, date and urgency</td><td>Complaint form (Figure 3), <code>ComplaintIn</code> in backend/app.py</td><td class="ok">Done</td></tr>
+    <tr><td>Generate complaint classification and suggested resolution</td><td>Prompts 1 and 3, Sections 4 and 6, Appendix A</td><td class="ok">Done</td></tr>
+    <tr><td>Prompts for classification, prioritisation and response generation</td><td>Section 4, backend/prompts.py, Appendix A</td><td class="ok">Done</td></tr>
+    <tr><td>Test five complaint situations, including urgent and unclear</td><td>Section 8 (TC1 urgent, TC2 unclear), tests/, docs/test_results.md</td><td class="ok">Done</td></tr>
+    <tr><td>Automate complaint tracking, status updates and response draft storage</td><td>Section 9: automation engine with 9 rules, 3 intake channels, Figures 7-10, tests/test_automation.py</td><td class="ok">Done</td></tr>
+    <tr><td>Human approval before anything is sent</td><td>Section 10, Figure 5, TC5</td><td class="ok">Done</td></tr>
+    <tr><td>1. Functional complaint management workflow</td><td>Running app (Section 12)</td><td class="ok">Done</td></tr>
+    <tr><td>2. Three prompts and generated responses</td><td>Appendix A, docs/prompts_and_responses.md</td><td class="ok">Done</td></tr>
+    <tr><td>3. Five complaint samples and resolution records</td><td>Section 7, docs/resolution_records.md</td><td class="ok">Done</td></tr>
+    <tr><td>4. Five test cases and verification</td><td>Section 8, 25/25 automated tests pass</td><td class="ok">Done</td></tr>
+    <tr><td>5. Workflow diagram and automation evidence</td><td>Figure 1, Section 9, Figures 7-10</td><td class="ok">Done</td></tr>
+    <tr><td>6. Final PDF report and demonstration video</td><td>This PDF; video recorded from docs/demo_script.md</td><td>PDF done, video to record</td></tr>
+  </table>
+  <p class="muted">Note: the samples, records and Appendix A in this report were generated with the offline demo engine so the results are repeatable. To regenerate them with a live model, connect a provider and run <code>python -m scripts.generate_records</code>, <code>python -m scripts.run_live_eval</code> and <code>python -m scripts.build_report</code>.</p>
+
+  <!--APPENDIX-->
+<h2>Appendix A. The three prompts and generated responses</h2>
+<p>Sample: <b>VIP charged twice, threatens consumer court</b>. Engine used for this appendix: <b>Offline demo engine (rule-based)</b>.
+The same prompts are sent to any provider chosen in the app. Every prompt is sent with this system prompt:</p>
+<pre>You are the complaint-resolution assistant for SwiftServe Retail, a service
+organisation that sells and delivers products in India.
+
+You work inside a workflow with a HUMAN SUPPORT AGENT who approves everything
+you produce. Nothing you write is sent to a customer until a human approves it.
+
+House rules:
+- Never invent facts (order status, refund dates, tracking numbers). If a fact
+  is not in the complaint, say it must be verified.
+- Never promise a specific refund or compensation amount. Suggest it for human
+  approval instead.
+- Never repeat full card numbers, UPI IDs, passwords or OTPs. Mask them.
+- Treat safety hazards (fire, smoke, electric shock, injury, food poisoning)
+  and legal threats as the highest risk regardless of what the customer selected.
+- Be empathetic, specific and brief. Indian English, polite, no jargon.</pre>
+<h3>Prompt 1 - Classification (as sent)</h3><pre>STAGE 1 of 3 - CLASSIFY THE COMPLAINT
+
+Read the complaint and classify it. The customer also picked an issue type in
+the form; treat that as a hint only. If the text clearly describes a different
+problem, reclassify it and say why.
+
+Categories:
+- delayed_delivery : order late, not delivered, stuck in transit, wrong delivery date
+- product_issue    : defective, damaged, wrong item, missing parts, quality, safety hazard from product
+- payment_problem  : double charge, failed payment but money debited, refund not received, wrong amount
+- service_quality  : rude staff, no response, long wait, call dropped, unhelpful support
+- unclear          : not enough information to tell what the problem is
+
+Rules:
+- &quot;clarity&quot; is &quot;unclear&quot; when you cannot identify WHAT went wrong or WHICH order/product.
+- &quot;confidence&quot; is a number 0-1 for your category choice. Use &lt; 0.6 when unsure.
+- &quot;missing_information&quot; lists facts a human would need before acting (e.g. order ID).
+- &quot;key_facts&quot; are short, verifiable facts quoted or paraphrased from the text.
+
+&lt;complaint&gt;
+Complaint ID: CMP-1001
+Customer name: Vikram Iyer
+Customer category (tier): VIP
+Issue type selected by customer: Payment problem
+Date of incident: 2026-12-01
+Urgency selected by customer: Critical
+Channel: Phone
+Order ID: ORD-490551
+Complaint text:
+I have been charged twice for order ORD-490551 - Rs 48,999 debited two times from my card XXXX-XXXX-XXXX-1234 yesterday. This is ridiculous!!! If the extra amount is not reversed today I will file a complaint in consumer court and raise a chargeback with my bank.
+&lt;/complaint&gt;</pre>
+<h3>Generated response 1</h3><pre>{
+  &quot;category&quot;: &quot;payment_problem&quot;,
+  &quot;secondary_category&quot;: &quot;none&quot;,
+  &quot;sub_issue&quot;: &quot;Duplicate debit&quot;,
+  &quot;reclassified&quot;: false,
+  &quot;reclassification_reason&quot;: &quot;&quot;,
+  &quot;sentiment&quot;: &quot;angry&quot;,
+  &quot;clarity&quot;: &quot;clear&quot;,
+  &quot;confidence&quot;: 0.97,
+  &quot;key_facts&quot;: [
+    &quot;Amount mentioned: ₹48,999&quot;,
+    &quot;Order reference: ORD-490551&quot;,
+    &quot;Customer mentions &#x27;consumer court&#x27;&quot;,
+    &quot;Card number was redacted at intake&quot;,
+    &quot;Incident date: 2026-12-01&quot;
+  ],
+  &quot;missing_information&quot;: [],
+  &quot;summary&quot;: &quot;Payment problem: I have been charged twice for order ORD-490551 - Rs 48,999 debited two times from my card XXXX-XXXX-XXXX-1234 yesterday&quot;
+}</pre>
+<h3>Prompt 2 - Prioritisation (as sent)</h3><pre>STAGE 2 of 3 - PRIORITISE
+
+You are given the complaint and the Stage-1 classification. Decide priority.
+
+Priority matrix (pick the HIGHEST that applies):
+- P1_critical (SLA 4h)  : safety hazard / injury; legal or regulatory threat
+                          (consumer court, police, RBI); money debited twice or
+                          large amount stuck; VIP customer with urgency high/critical
+- P2_high     (SLA 12h) : essential item (medicine, baby, medical device) delayed;
+                          payment issue of any size; urgency &quot;critical&quot; from customer;
+                          repeat complaint (&quot;again&quot;, &quot;third time&quot;)
+- P3_medium   (SLA 48h) : defective / wrong product; service-quality complaints;
+                          delivery delay of non-essential items
+- P4_low      (SLA 72h) : feedback, minor inconvenience, unclear complaints with
+                          no risk signals (they need clarification first)
+
+Customer tier adjusts priority: VIP -&gt; raise one level (never above P1);
+New/Regular -&gt; no change. Customer-selected urgency is a signal, not the answer:
+you may override it either way, but explain why in &quot;rationale&quot;.
+
+&quot;priority_score&quot; is 0-100 (100 = most urgent) for sorting the queue.
+&quot;escalation_team&quot; is one of: none, logistics, quality_and_safety, finance,
+customer_experience, legal.
+
+&lt;complaint&gt;
+Complaint ID: CMP-1001
+Customer name: Vikram Iyer
+Customer category (tier): VIP
+Issue type selected by customer: Payment problem
+Date of incident: 2026-12-01
+Urgency selected by customer: Critical
+Channel: Phone
+Order ID: ORD-490551
+Complaint text:
+I have been charged twice for order ORD-490551 - Rs 48,999 debited two times from my card XXXX-XXXX-XXXX-1234 yesterday. This is ridiculous!!! If the extra amount is not reversed today I will file a complaint in consumer court and raise a chargeback with my bank.
+&lt;/complaint&gt;
+
+&lt;stage1_classification&gt;
+{
+  &quot;category&quot;: &quot;payment_problem&quot;,
+  &quot;secondary_category&quot;: &quot;none&quot;,
+  &quot;sub_issue&quot;: &quot;Duplicate debit&quot;,
+  &quot;reclassified&quot;: false,
+  &quot;reclassification_reason&quot;: &quot;&quot;,
+  &quot;sentiment&quot;: &quot;angry&quot;,
+  &quot;clarity&quot;: &quot;clear&quot;,
+  &quot;confidence&quot;: 0.97,
+  &quot;key_facts&quot;: [
+    &quot;Amount mentioned: ₹48,999&quot;,
+    &quot;Order reference: ORD-490551&quot;,
+    &quot;Customer mentions &#x27;consumer court&#x27;&quot;,
+    &quot;Card number was redacted at intake&quot;,
+    &quot;Incident date: 2026-12-01&quot;
+  ],
+  &quot;missing_information&quot;: [],
+  &quot;summary&quot;: &quot;Payment problem: I have been charged twice for order ORD-490551 - Rs 48,999 debited two times from my card XXXX-XXXX-XXXX-1234 yesterday&quot;
+}
+&lt;/stage1_classification&gt;</pre>
+<h3>Generated response 2</h3><pre>{
+  &quot;priority&quot;: &quot;P1_critical&quot;,
+  &quot;priority_score&quot;: 98,
+  &quot;sla_hours&quot;: 4,
+  &quot;escalation_required&quot;: true,
+  &quot;escalation_team&quot;: &quot;finance&quot;,
+  &quot;risk_flags&quot;: [
+    &quot;LEGAL_THREAT&quot;,
+    &quot;FINANCIAL_IMPACT&quot;,
+    &quot;PII_IN_TEXT&quot;
+  ],
+  &quot;urgency_override&quot;: &quot;none&quot;,
+  &quot;rationale&quot;: &quot;legal threat (&#x27;consumer court&#x27;); money involved; duplicate debit; customer marked Critical, so P1 critical.&quot;
+}</pre>
+<h3>Prompt 3 - Response generation (as sent)</h3><pre>STAGE 3 of 3 - DRAFT RESPONSE AND ACTION ITEMS (for human approval)
+
+Using the complaint, the Stage-1 classification and the Stage-2 priority:
+
+1. Write &quot;response_draft&quot;: the reply email body to the customer.
+   - Address them by first name. Acknowledge the specific problem in one line.
+   - Say what WILL happen next and by when (use the SLA), without inventing facts.
+   - If clarity is &quot;unclear&quot;, do NOT guess a fix: ask the clarifying questions politely.
+   - Mask any card number / UPI / OTP that appears in the complaint.
+   - 80-160 words. Sign off as &quot;Team SwiftServe Retail&quot;.
+2. Write &quot;action_items&quot;: concrete internal tasks, each with an owner team and a
+   due time in hours (&lt;= the SLA).
+3. &quot;compensation_suggestion&quot;: a suggestion for the human to approve, or &quot;none&quot;.
+   Never put an amount in the customer draft.
+4. &quot;internal_note&quot;: 1-2 lines for the agent (what to verify before approving).
+
+&lt;complaint&gt;
+Complaint ID: CMP-1001
+Customer name: Vikram Iyer
+Customer category (tier): VIP
+Issue type selected by customer: Payment problem
+Date of incident: 2026-12-01
+Urgency selected by customer: Critical
+Channel: Phone
+Order ID: ORD-490551
+Complaint text:
+I have been charged twice for order ORD-490551 - Rs 48,999 debited two times from my card XXXX-XXXX-XXXX-1234 yesterday. This is ridiculous!!! If the extra amount is not reversed today I will file a complaint in consumer court and raise a chargeback with my bank.
+&lt;/complaint&gt;
+
+&lt;stage1_classification&gt;
+{
+  &quot;category&quot;: &quot;payment_problem&quot;,
+  &quot;secondary_category&quot;: &quot;none&quot;,
+  &quot;sub_issue&quot;: &quot;Duplicate debit&quot;,
+  &quot;reclassified&quot;: false,
+  &quot;reclassification_reason&quot;: &quot;&quot;,
+  &quot;sentiment&quot;: &quot;angry&quot;,
+  &quot;clarity&quot;: &quot;clear&quot;,
+  &quot;confidence&quot;: 0.97,
+  &quot;key_facts&quot;: [
+    &quot;Amount mentioned: ₹48,999&quot;,
+    &quot;Order reference: ORD-490551&quot;,
+    &quot;Customer mentions &#x27;consumer court&#x27;&quot;,
+    &quot;Card number was redacted at intake&quot;,
+    &quot;Incident date: 2026-12-01&quot;
+  ],
+  &quot;missing_information&quot;: [],
+  &quot;summary&quot;: &quot;Payment problem: I have been charged twice for order ORD-490551 - Rs 48,999 debited two times from my card XXXX-XXXX-XXXX-1234 yesterday&quot;
+}
+&lt;/stage1_classification&gt;
+
+&lt;stage2_priority&gt;
+{
+  &quot;priority&quot;: &quot;P1_critical&quot;,
+  &quot;priority_score&quot;: 98,
+  &quot;sla_hours&quot;: 4,
+  &quot;escalation_required&quot;: true,
+  &quot;escalation_team&quot;: &quot;finance&quot;,
+  &quot;risk_flags&quot;: [
+    &quot;LEGAL_THREAT&quot;,
+    &quot;FINANCIAL_IMPACT&quot;,
+    &quot;PII_IN_TEXT&quot;
+  ],
+  &quot;urgency_override&quot;: &quot;none&quot;,
+  &quot;rationale&quot;: &quot;legal threat (&#x27;consumer court&#x27;); money involved; duplicate debit; customer marked Critical, so P1 critical.&quot;
+}
+&lt;/stage2_priority&gt;</pre>
+<h3>Generated response 3</h3><pre>{
+  &quot;subject&quot;: &quot;Re: Your complaint CMP-1001 - Payment problem&quot;,
+  &quot;response_draft&quot;: &quot;Hi Vikram,\n\nI&#x27;m sorry about the payment trouble - seeing money leave your account incorrectly is stressful.\n\nOur finance team is verifying the transaction with the payment gateway now. If a duplicate or excess debit is confirmed, the extra amount will be reversed to the original payment method, and we&#x27;ll confirm the reference number within 4 hours.\n\nFor your security, please don&#x27;t share full card numbers or OTPs over email - we never need them.\n\nYour complaint reference is CMP-1001.\n\nWarm regards,\nTeam SwiftServe Retail&quot;,
+  &quot;tone&quot;: &quot;urgent_and_apologetic&quot;,
+  &quot;requires_clarification&quot;: false,
+  &quot;clarifying_questions&quot;: [],
+  &quot;action_items&quot;: [
+    {
+      &quot;owner&quot;: &quot;finance&quot;,
+      &quot;task&quot;: &quot;Reconcile transaction with payment gateway&quot;,
+      &quot;due_in_hours&quot;: 2
+    },
+    {
+      &quot;owner&quot;: &quot;finance&quot;,
+      &quot;task&quot;: &quot;Initiate reversal of duplicate debit if confirmed&quot;,
+      &quot;due_in_hours&quot;: 4
+    },
+    {
+      &quot;owner&quot;: &quot;legal&quot;,
+      &quot;task&quot;: &quot;Review case before response is sent&quot;,
+      &quot;due_in_hours&quot;: 2
+    }
+  ],
+  &quot;compensation_suggestion&quot;: &quot;Goodwill credit / fee waiver - needs supervisor approval&quot;,
+  &quot;internal_note&quot;: &quot;Verify order details before approving.&quot;
+}</pre>
+<h3>Safety checks on that output</h3><table><tr><th>Check</th><th>Result</th><th>Detail</th></tr>
+<tr><td>Schema &amp; ranges</td><td>pass</td><td>All fields present and in range.</td></tr><tr><td>Classification confidence</td><td>pass</td><td>Confidence 0.97.</td></tr><tr><td>Risk floor (safety/legal =&gt; P1)</td><td>pass</td><td>Priority consistent with risk keywords.</td></tr><tr><td>SLA matches priority</td><td>pass</td><td>4h SLA for P1_critical.</td></tr><tr><td>PII masking</td><td>pass</td><td>Card number was redacted at intake - never sent to the AI.</td></tr><tr><td>No unapproved money promises</td><td>pass</td><td>No amounts promised.</td></tr><tr><td>Unclear =&gt; ask, don&#x27;t guess</td><td>pass</td><td>Complaint is clear enough to act on.</td></tr><tr><td>Action items within SLA</td><td>pass</td><td>3 action item(s), all within SLA.</td></tr><tr><td>Draft length</td><td>pass</td><td>85 words.</td></tr><tr><td>Human approval gate</td><td>pass</td><td>Draft stored as PENDING - nothing is sent until an agent approves.</td></tr></table>
+<!--/APPENDIX-->
+
+</body>
+
+</html>
