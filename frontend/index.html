@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ResolveAI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/style.css?v=17">
+</head>
+<body>
+<header class="bar">
+  <a class="brand" href="/" aria-label="ResolveAI home">
+    <svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="20" cy="20" r="12.5" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M14 21.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span>ResolveAI</span>
+  </a>
+  <nav class="tabs" id="tabs" aria-label="Sections">
+    <button data-tab="intake" class="active">Log a complaint</button>
+    <button data-tab="queue">Review queue <span class="badge" id="awaitCount" hidden>0</span></button>
+    <button data-tab="automation"><span class="live-dot" id="autoDot" aria-hidden="true"></span>Automation</button>
+    <button data-tab="outbox">Sent &amp; activity</button>
+    <button data-tab="workflow">How it works</button>
+  </nav>
+  <button class="engine" id="engine" type="button" title="Choose which AI drafts the replies">
+    <span class="dot"></span><span id="engineLabel">Connecting</span><span class="chg">Change AI</span>
+  </button>
+</header>
+
+<main>
+  <!-- ============ INTAKE ============ -->
+  <section class="tab-panel active" id="tab-intake">
+    <div class="intake">
+      <aside class="intake-left">
+        <div class="letters-head">
+          <h2>Sample letters</h2>
+          <button type="button" class="link" id="runAll">Process all five</button>
+        </div>
+        <ul class="letters" id="sampleList"></ul>
+
+        <form class="sheet form" id="form" autocomplete="off">
+          <h2>Complaint details</h2>
+          <div class="row">
+            <label>Customer name<input name="customer_name" required></label>
+            <label>Email<input name="customer_email" type="email"></label>
+          </div>
+          <div class="row">
+            <label>Customer tier
+              <select name="customer_category"><option>New</option><option selected>Regular</option><option>Premium</option><option>VIP</option></select>
+            </label>
+            <label>Issue type
+              <select name="issue_type_input"><option>Delayed delivery</option><option>Product issue</option><option>Payment problem</option><option>Service quality</option><option>Not sure</option></select>
+            </label>
+          </div>
+          <div class="row">
+            <label>Date of incident<input name="incident_date" type="date" required></label>
+            <label>Urgency
+              <select name="urgency_input"><option>Low</option><option selected>Medium</option><option>High</option><option>Critical</option></select>
+            </label>
+          </div>
+          <div class="row">
+            <label>Order ID<input name="order_id" placeholder="ORD-000000"></label>
+            <label>Channel
+              <select name="channel"><option>Web form</option><option>Email</option><option>Phone</option><option>Chat</option></select>
+            </label>
+          </div>
+          <label>What happened?<textarea name="text" rows="6" required placeholder="In the customer's own words"></textarea></label>
+          <button class="btn primary wide" type="submit" id="submitBtn">Send to AI</button>
+        </form>
+      </aside>
+
+      <section class="casefile idle" aria-live="polite">
+        <ol class="track" id="track">
+          <li data-stage="classify"><span class="tk-n">1</span><span class="tk-l">Classify</span><span class="tk-s">waiting</span></li>
+          <li data-stage="prioritise"><span class="tk-n">2</span><span class="tk-l">Prioritise</span><span class="tk-s">waiting</span></li>
+          <li data-stage="respond"><span class="tk-n">3</span><span class="tk-l">Draft reply</span><span class="tk-s">waiting</span></li>
+          <li data-stage="validate"><span class="tk-n">4</span><span class="tk-l">Safety checks</span><span class="tk-s">waiting</span></li>
+          <li data-stage="human"><span class="tk-n">5</span><span class="tk-l">Agent approves</span><span class="tk-s">waiting</span></li>
+        </ol>
+        <div id="caseBody">
+          <div class="hero" id="hero">
+            <div class="hero-copy">
+              <h1>Every complaint read, sorted and answered in seconds. You approve the reply.</h1>
+              <p>The AI marks what matters in the letter, decides how urgent it is, and writes a draft. Code checks the draft. Nothing reaches the customer until an agent stamps it.</p>
+              <div class="hero-acts">
+                <button class="btn primary" type="button" id="tryUrgent">Try the urgent complaint</button>
+                <button class="btn ghost" type="button" id="tryAll">Process all five</button>
+              </div>
+              <ul class="hero-facts">
+                <li>Card numbers hidden before the AI sees them</li>
+                <li>Safety and legal threats always go to the top</li>
+                <li>Vague complaints get questions, not guesses</li>
+              </ul>
+            </div>
+            <div class="hero-paper" aria-hidden="true">
+              <div class="letter marked tagged">
+                <span class="triage P1_critical"><b>P1 Critical</b>Reply within 4 h</span>
+                <div class="from"><div><div class="who">Vikram Iyer</div><div class="sub">VIP customer, via phone</div></div></div>
+                <div class="body">I have been charged <mark class="risk">twice</mark> for order <mark>ORD-490551</mark>. <mark>Rs 48,999</mark> left my card <mark class="pii">XXXX-XXXX-XXXX-1234</mark> two times. If it is not reversed today I will go to <mark class="risk">consumer court</mark>.</div>
+              </div>
+              <div class="hero-reply">
+                <div class="body">Hi Vikram, I'm sorry about the payment trouble. Our finance team is checking the transaction now and will confirm the reversal within 4 hours.</div>
+                <div class="stamp">Approved<small>Support agent</small></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <!-- ============ QUEUE ============ -->
+  <section class="tab-panel" id="tab-queue">
+    <p class="summary" id="summary"></p>
+    <div class="board" id="board"></div>
+  </section>
+
+  <!-- ============ SENT ============ -->
+  <section class="tab-panel" id="tab-outbox">
+    <div class="sent">
+      <div>
+        <div class="sec-head"><h2>Sent replies</h2><a class="btn ghost" href="/api/export.csv">Download tracking CSV</a></div>
+        <p class="hint">Every email sent: replies an agent approved, plus automatic receipts, reminders and surveys.</p>
+        <div id="outboxList"></div>
+      </div>
+      <div>
+        <div class="sec-head"><h2>Activity</h2><button class="btn ghost" id="resetBtn">Clear demo data</button></div>
+        <p class="hint">Every AI step, edit, approval and status change.</p>
+        <ol id="auditList" class="log"></ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ WORKFLOW ============ -->
+  <section class="tab-panel" id="tab-automation">
+    <div class="auto-head">
+      <div>
+        <h2 class="auto-title">Automation</h2>
+        <p class="auto-sub" id="autoPulse">Starting</p>
+      </div>
+      <div class="auto-stats" id="autoStats"></div>
+    </div>
+    <div class="auto-grid">
+      <div>
+        <div class="sec-head"><h3>Rules</h3><span class="hint" style="margin:0">Each one runs on its own. Switch off any you don't want.</span></div>
+        <ul class="rules" id="rules"></ul>
+      </div>
+      <aside class="auto-side">
+        <section class="sheet side-card">
+          <h3>Try it live</h3>
+          <p class="hint">Each button starts something real. Then watch the log and the review queue update by themselves.</p>
+          <div class="try">
+            <button class="btn ghost" data-act="email">Drop a customer email in the inbox</button>
+            <a class="btn ghost" href="/portal" target="_blank" rel="noopener">Open the customer portal</a>
+            <button class="btn ghost" data-act="reply">Customer answers our questions</button>
+            <button class="btn ghost" data-act="ff">Move the clock forward 5 hours</button>
+            <button class="btn ghost" data-act="digest">Write today's report now</button>
+          </div>
+          <p class="hint" style="margin:10px 0 0">"Move the clock" is a demo shortcut. It makes deadlines and reminders fall due now, so you don't have to wait hours.</p>
+        </section>
+        <section class="sheet side-card">
+          <h3>Where alerts and emails go</h3>
+          <label class="fld">Slack or Discord webhook
+            <span class="inrow"><input id="hookUrl" placeholder="https://hooks.slack.com/services/..." spellcheck="false"><button class="btn ghost" id="hookSave">Save</button></span>
+            <span class="hint" id="hookState"></span>
+          </label>
+          <div class="inrow"><button class="link" id="hookTest">Send a test alert</button></div>
+          <dl class="chan">
+            <dt>Customer email</dt><dd id="smtpState"></dd>
+            <dt>Email inbox folder</dt><dd id="inboxState"></dd>
+            <dt>Webhook intake</dt><dd><code>POST /api/intake</code> from any form or tool, such as Google Forms, Zapier or n8n</dd>
+          </dl>
+          <div class="row2">
+            <label class="fld">Remind silent customers after<span class="inrow"><input id="remMin" type="number" min="1" step="1"><span class="unit">min</span></span></label>
+            <label class="fld">Daily report at<input id="digTime" type="time"></label>
+          </div>
+        </section>
+      </aside>
+    </div>
+    <div class="sec-head" style="margin-top:28px"><h3>What the automation did</h3><span class="hint" style="margin:0">Newest first. Updates every few seconds.</span></div>
+    <ol class="runlog" id="runLog"></ol>
+  </section>
+
+  <section class="tab-panel" id="tab-workflow">
+    <div class="sheet diagram-wrap"><img src="/static/workflow.svg" alt="Workflow: intake, three chained prompts, safety checks, agent approval, outbox and automatic tracking" class="diagram"></div>
+  </section>
+</main>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Case file"></aside>
+<dialog class="ai-dialog" id="aiDialog" aria-labelledby="aiTitle">
+  <form method="dialog" id="aiForm">
+    <div class="ai-head">
+      <div>
+        <h2 id="aiTitle">Choose your AI</h2>
+        <p>Use your own free key. It stays in this server's memory for your browser only, and is never saved to the database.</p>
+      </div>
+      <button class="btn ghost" value="cancel" formnovalidate>Close</button>
+    </div>
+    <div class="providers" id="providerList" role="radiogroup" aria-label="AI provider"></div>
+    <div class="ai-fields">
+      <p class="pnote" id="pNote"></p>
+      <label id="keyRow">API key
+        <span class="keywrap"><input id="aiKey" type="password" autocomplete="off" spellcheck="false" placeholder="Paste your key"><button type="button" class="link" id="showKey">Show</button></span>
+        <a id="keyLink" target="_blank" rel="noopener">Get a free key</a>
+      </label>
+      <div class="row">
+        <label>Model<input id="aiModel" spellcheck="false"></label>
+        <label id="urlRow">Server address<input id="aiUrl" spellcheck="false" placeholder="https://.../v1"></label>
+      </div>
+      <label class="check"><input type="checkbox" id="aiRemember"> Remember the key in this browser</label>
+      <p class="ai-error" id="aiError" role="alert" hidden></p>
+    </div>
+    <div class="ai-foot">
+      <button class="btn primary" type="button" id="aiConnect">Test and use</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script src="/static/app.js?v=17"></script>
+</body>
+</html>

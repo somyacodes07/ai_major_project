@@ -1,0 +1,141 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 700" font-family="'Bricolage Grotesque', system-ui, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4A5468"/></marker>
+    <marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1F8A5B"/></marker>
+    <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#A86A12"/></marker>
+    <style>
+      .t{fill:#1B2333;font-size:15px;font-weight:600}
+      .s{fill:#4A5468;font-size:12px}
+      .l{fill:#4A5468;font-size:11px;font-family:'Bricolage Grotesque',sans-serif}
+      .h{fill:#7C8597;font-size:12px;font-weight:600;letter-spacing:0}
+      .box{fill:#F6F7F9;stroke:#C3C9D3;stroke-width:1.5}
+      .ai{fill:#EEF2FF;stroke:#24305E;stroke-width:1.5}
+      .code{fill:#FFF8D6;stroke:#C9A21B;stroke-width:1.5}
+      .hum{fill:#FFE36E;stroke:#1B2333;stroke-width:1.5}
+      .ok{fill:#E3F3EB;stroke:#1F8A5B;stroke-width:1.5}
+      .e{stroke:#4A5468;stroke-width:1.6;fill:none}
+    </style>
+  </defs>
+  <rect width="1400" height="700" fill="#FFFFFF"/>
+  <text x="40" y="48" fill="#1B2333" font-size="22" font-weight="700">ResolveAI - AI complaint resolution workflow</text>
+  <text x="40" y="72" class="s">Prompt chaining: each stage's JSON output is passed into the next prompt. Nothing reaches the customer without a human approval.</text>
+
+  <!-- lane labels -->
+  <text x="40" y="120" class="h">Intake</text>
+  <text x="270" y="120" class="h">AI prompt chain (Claude, JSON-schema outputs)</text>
+  <text x="975" y="120" class="h">Validation</text>
+  <text x="1170" y="120" class="h">Human gate</text>
+
+  <!-- Intake -->
+  <rect x="40" y="140" width="190" height="150" rx="12" class="box"/>
+  <text x="58" y="170" class="t">Complaint arrives</text>
+  <text x="58" y="194" class="s">• complaint details</text>
+  <text x="58" y="212" class="s">• customer category (tier)</text>
+  <text x="58" y="230" class="s">• issue type · date</text>
+  <text x="58" y="248" class="s">• urgency · order ID</text>
+  <text x="58" y="272" class="l">portal, email, webhook, agent</text>
+
+  <!-- Prompt 1 -->
+  <rect x="270" y="140" width="200" height="150" rx="12" class="ai"/>
+  <text x="288" y="170" class="t">① Classify</text>
+  <text x="288" y="194" class="s">category + sub-issue</text>
+  <text x="288" y="212" class="s">sentiment, clarity</text>
+  <text x="288" y="230" class="s">confidence 0-1</text>
+  <text x="288" y="248" class="s">reclassify vs. user hint</text>
+  <text x="288" y="272" class="l">missing_information[]</text>
+
+  <!-- Prompt 2 -->
+  <rect x="510" y="140" width="200" height="150" rx="12" class="ai"/>
+  <text x="528" y="170" class="t">② Prioritise</text>
+  <text x="528" y="194" class="s">P1-P4 via priority matrix</text>
+  <text x="528" y="212" class="s">tier &amp; urgency adjust</text>
+  <text x="528" y="230" class="s">SLA 4 / 12 / 48 / 72 h</text>
+  <text x="528" y="248" class="s">risk flags, escalation team</text>
+  <text x="528" y="272" class="l">rationale (explainable)</text>
+
+  <!-- Prompt 3 -->
+  <rect x="750" y="140" width="200" height="150" rx="12" class="ai"/>
+  <text x="768" y="170" class="t">③ Draft response</text>
+  <text x="768" y="194" class="s">customer reply email</text>
+  <text x="768" y="212" class="s">action items + owners</text>
+  <text x="768" y="230" class="s">clarifying Qs if unclear</text>
+  <text x="768" y="248" class="s">compensation suggestion</text>
+  <text x="768" y="272" class="l">internal_note</text>
+
+  <!-- Guardrails -->
+  <rect x="975" y="140" width="170" height="150" rx="12" class="code"/>
+  <text x="993" y="170" class="t">④ Guardrails</text>
+  <text x="993" y="194" class="s">10 code checks, no LLM</text>
+  <text x="993" y="212" class="s">safety/legal ⇒ P1 floor</text>
+  <text x="993" y="230" class="s">PII auto-masking</text>
+  <text x="993" y="248" class="s">no ₹ promises · SLA</text>
+  <text x="993" y="272" class="l">pass / warn / fail</text>
+
+  <!-- Human gate diamond -->
+  <polygon points="1265,140 1355,215 1265,290 1175,215" class="hum"/>
+  <text x="1265" y="210" class="t" text-anchor="middle">Agent</text>
+  <text x="1265" y="228" class="s" text-anchor="middle">review</text>
+
+  <!-- edges row 1 -->
+  <path d="M230 215 H266" class="e" marker-end="url(#a)"/>
+  <path d="M470 215 H506" class="e" marker-end="url(#a)"/>
+  <path d="M710 215 H746" class="e" marker-end="url(#a)"/>
+  <path d="M950 215 H971" class="e" marker-end="url(#a)"/>
+  <path d="M1145 215 H1171" class="e" marker-end="url(#a)"/>
+  <text x="474" y="306" class="l">classification JSON ─┐</text>
+  <text x="714" y="306" class="l">+ priority JSON ─┐</text>
+  <path d="M370 290 V320 H850 V294" stroke="#24305E" stroke-dasharray="4 4" stroke-width="1.3" fill="none" marker-end="url(#a)"/>
+  <path d="M610 290 V320" stroke="#24305E" stroke-dasharray="4 4" stroke-width="1.3" fill="none"/>
+  <text x="380" y="338" class="l" fill="#24305E">context is chained: prompt 3 sees complaint + outputs of prompts 1 &amp; 2</text>
+
+  <!-- regenerate loop -->
+  <path d="M1265 140 V105 H850 V136" stroke="#A86A12" stroke-width="1.6" fill="none" marker-end="url(#ao)"/>
+  <text x="975" y="98" class="l" fill="#A86A12">reject + feedback → regenerate draft (prompt 3 only)</text>
+
+  <!-- outcomes -->
+  <path d="M1265 290 V376" stroke="#1F8A5B" stroke-width="1.6" fill="none" marker-end="url(#ag)"/>
+  <text x="1255" y="340" class="l" fill="#1F8A5B" text-anchor="end">approve (edit optional)</text>
+
+  <rect x="1150" y="380" width="230" height="96" rx="12" class="ok"/>
+  <text x="1168" y="408" class="t">Outbox + tasks</text>
+  <text x="1168" y="430" class="s">approved reply queued to customer</text>
+  <text x="1168" y="448" class="s">action items → owner teams</text>
+  <text x="1168" y="466" class="l">draft vN marked APPROVED</text>
+
+  <!-- status machine -->
+  <text x="40" y="410" class="h">Status tracking (automatic)</text>
+  <g font-size="12" font-family="Bricolage Grotesque, sans-serif">
+    <rect x="40" y="425" width="90" height="34" rx="8" class="box"/><text x="85" y="447" fill="#1B2333" text-anchor="middle">NEW</text>
+    <rect x="160" y="425" width="140" height="34" rx="8" class="ai"/><text x="230" y="447" fill="#1B2333" text-anchor="middle">AI_PROCESSING</text>
+    <rect x="330" y="425" width="180" height="34" rx="8" class="hum"/><text x="420" y="447" fill="#1B2333" text-anchor="middle">AWAITING_APPROVAL</text>
+    <rect x="545" y="405" width="130" height="34" rx="8" class="box"/><text x="610" y="427" fill="#1B2333" text-anchor="middle">IN_PROGRESS</text>
+    <rect x="545" y="447" width="130" height="34" rx="8" class="box"/><text x="610" y="469" fill="#1B2333" text-anchor="middle">NEEDS_INFO</text>
+    <rect x="710" y="425" width="110" height="34" rx="8" class="ok"/><text x="765" y="447" fill="#1B2333" text-anchor="middle">RESOLVED</text>
+  </g>
+  <path d="M130 442 H156" class="e" marker-end="url(#a)"/>
+  <path d="M300 442 H326" class="e" marker-end="url(#a)"/>
+  <path d="M510 442 L541 424" class="e" marker-end="url(#a)"/>
+  <path d="M510 442 L541 462" class="e" marker-end="url(#a)"/>
+  <path d="M675 422 L706 438" class="e" marker-end="url(#a)"/>
+  <path d="M675 464 L706 448" class="e" marker-end="url(#a)"/>
+  <text x="545" y="500" class="l">clear → in progress · unclear → clarification sent</text>
+  <path d="M1150 428 H 1000 V 442 H 824" stroke="#1F8A5B" stroke-width="1.2" stroke-dasharray="4 4" fill="none" marker-end="url(#ag)"/>
+
+  <!-- automation band -->
+  <rect x="40" y="540" width="1340" height="130" rx="14" fill="#F6F7F9" stroke="#D5DAE2"/>
+  <text x="62" y="570" class="h">Automation engine: runs every 5 seconds by itself, every rule can be switched off</text>
+  <g>
+    <rect x="62" y="585" width="300" height="66" rx="10" class="box"/>
+    <text x="78" y="610" class="t" font-size="13">Automatic intake</text>
+    <text x="78" y="630" class="s">portal, email inbox, webhook: AI runs alone</text>
+    <rect x="382" y="585" width="300" height="66" rx="10" class="box"/>
+    <text x="398" y="610" class="t" font-size="13">Customer emails</text>
+    <text x="398" y="630" class="s">receipt, approved reply, reminder, survey</text>
+    <rect x="702" y="585" width="300" height="66" rx="10" class="box"/>
+    <text x="718" y="610" class="t" font-size="13">Alerts and escalation</text>
+    <text x="718" y="630" class="s">P1 alert to Slack/Discord, missed deadline</text>
+    <rect x="1022" y="585" width="340" height="66" rx="10" class="box"/>
+    <text x="1038" y="610" class="t" font-size="13">Tracking and reports</text>
+    <text x="1038" y="630" class="s">status, audit log, draft versions, daily report</text>
+  </g>
+</svg>

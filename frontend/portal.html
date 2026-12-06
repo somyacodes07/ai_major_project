@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Help centre</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
+<style>
+  :root{--desk:#E7EAEF;--paper:#fff;--paper-2:#F6F7F9;--ink:#1B2333;--ink-2:#4A5468;--ink-3:#7C8597;--rule:#D5DAE2;--rule-2:#C3C9D3;
+    --hi:#FFE36E;--ok:#1F8A5B;--ok-soft:#E3F3EB;--action:#24305E;--bad:#C21F34;--bad-soft:#FBE6E8;
+    --ui:'Bricolage Grotesque',system-ui,sans-serif;--letter:'Newsreader',Georgia,serif;--shadow:0 1px 0 rgba(27,35,51,.04),0 6px 18px -10px rgba(27,35,51,.25)}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--desk);color:var(--ink);font:400 15px/1.55 var(--ui);-webkit-font-smoothing:antialiased}
+  button,input,select,textarea{font:inherit;color:inherit}
+  :focus-visible{outline:2.5px solid #2C6FD6;outline-offset:2px;border-radius:6px}
+  header{background:var(--ink);color:#fff;padding:18px 24px}
+  header .in{max-width:760px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:12px}
+  header b{font-size:19px;font-weight:800;letter-spacing:-.02em}
+  header span{color:#C9CFDB;font-size:14px}
+  main{max-width:760px;margin:0 auto;padding:36px 20px 80px}
+  h1{font-size:34px;line-height:1.1;font-weight:800;letter-spacing:-.025em;margin:0}
+  .lead{color:var(--ink-2);font-size:17px;margin:10px 0 26px;max-width:54ch}
+  .sheet{background:var(--paper);border-radius:4px 4px 12px 12px;border-top:4px solid var(--ink);box-shadow:var(--shadow);padding:26px 28px}
+  label{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600;color:var(--ink-2);margin-bottom:14px;flex:1;min-width:0}
+  .row{display:flex;gap:14px}
+  input,select,textarea{width:100%;background:var(--paper-2);border:1px solid var(--rule);border-radius:8px;padding:10px 12px;font-weight:400}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--action);background:#fff;box-shadow:0 0 0 3px rgba(36,48,94,.12)}
+  textarea{font-family:var(--letter);font-size:17px;line-height:1.55;resize:vertical}
+  .hint{font-weight:400;color:var(--ink-3);font-size:13px}
+  .btn{display:inline-flex;justify-content:center;border:0;border-radius:999px;padding:13px 26px;font-weight:700;cursor:pointer;background:var(--action);color:#fff}
+  .btn:disabled{opacity:.55;cursor:progress}
+  .err{background:var(--bad-soft);color:var(--bad);border-radius:8px;padding:10px 12px;margin:0 0 14px;font-size:14px}
+  .ref{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+  .ref .id{font-size:28px;font-weight:800;letter-spacing:-.02em}
+  .steps{list-style:none;margin:22px 0 4px;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .steps li{position:relative;padding-top:16px;font-size:13.5px;color:var(--ink-3);font-weight:600}
+  .steps li::before{content:"";position:absolute;left:0;right:0;top:0;height:5px;border-radius:5px;background:var(--rule)}
+  .steps li.done{color:var(--ink)}.steps li.done::before{background:var(--action)}
+  .steps li.now{color:var(--ink)}.steps li.now::before{background:var(--hi);box-shadow:0 0 0 1px #E2C43A}
+  .msg{background:var(--paper);border-radius:4px 4px 12px 12px;border-top:4px solid var(--ok);box-shadow:var(--shadow);padding:18px 24px;margin-top:16px;animation:in .35s ease both}
+  @keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .msg .h{display:flex;justify-content:space-between;gap:10px;color:var(--ink-3);font-size:13px;border-bottom:1px solid var(--rule);padding-bottom:8px;margin-bottom:10px}
+  .msg .h b{color:var(--ink)}
+  .msg .b{font-family:var(--letter);font-size:16.5px;line-height:1.6;white-space:pre-wrap}
+  .wait{margin-top:16px;color:var(--ink-2);display:flex;gap:10px;align-items:center}
+  .dot{width:9px;height:9px;border-radius:50%;background:var(--hi);box-shadow:0 0 0 0 rgba(226,196,58,.6);animation:p 1.4s infinite}
+  @keyframes p{70%{box-shadow:0 0 0 10px rgba(226,196,58,0)}}
+  .replybox{margin-top:18px}
+  .replybox h2{font-size:18px;margin:0 0 8px}
+  [hidden]{display:none!important}
+  @media (max-width:640px){h1{font-size:27px}.row{flex-direction:column;gap:0}.sheet{padding:20px}.steps{grid-template-columns:repeat(2,1fr)}}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<header><div class="in"><b>SwiftServe Retail</b><span>Help centre</span></div></header>
+<main>
+  <section id="formView">
+    <h1>Tell us what went wrong</h1>
+    <p class="lead">You'll get a reference number right away and a reply from a real person within the time we promise.</p>
+    <form class="sheet" id="form" autocomplete="on">
+      <p class="err" id="err" role="alert" hidden></p>
+      <div class="row">
+        <label>Your name<input name="customer_name" required autocomplete="name"></label>
+        <label>Email<input name="customer_email" type="email" required autocomplete="email"></label>
+      </div>
+      <div class="row">
+        <label>What is it about?
+          <select name="issue_type_input"><option>Delayed delivery</option><option>Product issue</option><option>Payment problem</option><option>Service quality</option><option selected>Not sure</option></select>
+        </label>
+        <label>Order ID <span class="hint">if you have it</span><input name="order_id" placeholder="ORD-000000"></label>
+      </div>
+      <div class="row">
+        <label>When did it happen?<input name="incident_date" type="date" required></label>
+        <label>How urgent is it for you?
+          <select name="urgency_input"><option>Low</option><option selected>Medium</option><option>High</option><option>Critical</option></select>
+        </label>
+      </div>
+      <label>What happened?<textarea name="text" rows="6" required minlength="5" placeholder="Tell us in your own words"></textarea>
+        <span class="hint">Please don't include full card numbers. If you do, we hide them before anyone reads your message.</span></label>
+      <button class="btn" id="send" type="submit">Send complaint</button>
+    </form>
+  </section>
+
+  <section id="trackView" hidden aria-live="polite">
+    <div class="sheet">
+      <div class="ref"><div><div class="hint">Your reference</div><div class="id" id="refId"></div></div><div class="hint" id="deadline"></div></div>
+      <ol class="steps" id="steps">
+        <li data-s="received">Received</li><li data-s="with_team">Being looked at</li><li data-s="replied">Replied</li><li data-s="closed">Closed</li>
+      </ol>
+      <div class="wait" id="wait"><span class="dot"></span><span id="waitText">We're reading your complaint.</span></div>
+    </div>
+    <div id="msgs"></div>
+    <form class="sheet replybox" id="replyForm" hidden>
+      <h2>We need a few details</h2>
+      <label>Your answer<textarea name="text" rows="4" required minlength="2"></textarea></label>
+      <button class="btn" type="submit">Send answer</button>
+    </form>
+  </section>
+</main>
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const ORDER = ["received", "with_team", "replied", "closed"];
+const KIND = { receipt: "Receipt", reply: "Reply from our team", reminder: "Reminder", survey: "How did we do?" };
+let ref = null, seen = 0;
+
+$("#form").incident_date.value = new Date().toLocaleDateString("en-CA");
+const q = new URLSearchParams(location.search);
+if (q.get("id") && q.get("t")) track(q.get("id"), q.get("t"));
+
+$("#form").onsubmit = async (e) => {
+  e.preventDefault();
+  $("#send").disabled = true; $("#send").textContent = "Sending";
+  $("#err").hidden = true;
+  try {
+    const r = await fetch("/api/intake?source=portal", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(Object.fromEntries(new FormData(e.target))) });
+    if (!r.ok) throw new Error((await r.json()).detail?.[0]?.msg || "Please check the form and try again.");
+    const d = await r.json();
+    history.replaceState(null, "", `/portal?id=${d.id}&t=${d.token}`);
+    track(d.id, d.token);
+  } catch (err) {
+    $("#err").textContent = err.message; $("#err").hidden = false;
+    $("#send").disabled = false; $("#send").textContent = "Send complaint";
+  }
+};
+
+function track(id, token) {
+  ref = { id, token };
+  $("#formView").hidden = true; $("#trackView").hidden = false;
+  $("#refId").textContent = id;
+  poll(); setInterval(poll, 3000);
+}
+
+async function poll() {
+  const r = await fetch(`/api/portal/${ref.id}?t=${encodeURIComponent(ref.token)}`);
+  if (!r.ok) return;
+  const d = await r.json();
+  const stage = d.stage === "waiting_on_you" ? "replied" : d.stage;
+  const at = ORDER.indexOf(stage);
+  document.querySelectorAll("#steps li").forEach((li, i) => li.className = i < at ? "done" : i === at ? (stage === "closed" ? "done" : "now") : "");
+  $("#deadline").textContent = d.deadline_hours ? `Reply promised within ${d.deadline_hours} hours` : "";
+  $("#waitText").textContent = { received: "We're reading your complaint.", with_team: "A member of our team is checking the reply.", replied: "We've replied. Check the message below.", waiting_on_you: "We need a few details from you.", closed: "This complaint is closed. Reply below if it isn't fixed." }[d.stage];
+  $("#wait").hidden = false;
+  $("#replyForm").hidden = !["waiting_on_you", "closed"].includes(d.stage);
+  $("#replyForm h2").textContent = d.stage === "closed" ? "Still not fixed?" : "We need a few details";
+  for (const m of d.messages.slice(seen)) {
+    $("#msgs").insertAdjacentHTML("beforeend", `<article class="msg"><div class="h"><b>${KIND[m.kind] || "Message"}</b><span>${new Date(m.ts).toLocaleString("en-IN", { hour: "2-digit", minute: "2-digit", day: "numeric", month: "short" })}</span></div><div class="b">${esc(m.body)}</div></article>`);
+  }
+  seen = d.messages.length;
+}
+
+$("#replyForm").onsubmit = async (e) => {
+  e.preventDefault();
+  const text = e.target.text.value.trim();
+  const r = await fetch(`/api/portal/${ref.id}/reply?t=${encodeURIComponent(ref.token)}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text }) });
+  if (r.ok) { e.target.reset(); $("#replyForm").hidden = true; $("#waitText").textContent = "Thanks. We're reading your answer."; }
+};
+</script>
+</body>
+</html>
