@@ -42,11 +42,14 @@ async def automation_loop():
 @asynccontextmanager
 async def lifespan(app):
     db.db()
-    task = asyncio.create_task(automation_loop())
+    task = None
+    if not os.getenv("VERCEL"):
+        task = asyncio.create_task(automation_loop())
     print(f"\n  Engine: {ENGINE.label}\n  Dashboard: http://localhost:8000\n  Customer portal: http://localhost:8000/portal\n"
           f"  Email inbox folder: {automation.INBOX}\n")
     yield
-    task.cancel()
+    if task:
+        task.cancel()
 
 
 app = FastAPI(title="ResolveAI - Complaint Resolution Workflow", lifespan=lifespan)
@@ -80,7 +83,7 @@ class DecisionIn(BaseModel):
 
 @app.get("/api/health")
 def health():
-    return {"ok": True, "engine": ENGINE.label, "engine_type": ENGINE.name}
+    return {"ok": True, "engine": ENGINE.label, "engine_type": ENGINE.name, "stateless": bool(os.getenv("VERCEL"))}
 
 
 @app.get("/api/providers")
@@ -134,6 +137,19 @@ def _sse(gen):
             yield f"data: {json.dumps(ev, ensure_ascii=False, default=str)}\n\n"
     return StreamingResponse(stream(), media_type="text/event-stream",
                              headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
+
+
+@app.post("/api/complaints/run")
+def create_and_run(c: ComplaintIn, s: str = ""):
+    """Create a complaint and stream the AI pipeline in a single request (safe on serverless hosts)."""
+    created = workflow.create_complaint(c.model_dump())
+    engine = providers.engine_for(s, ENGINE)
+
+    def gen():
+        yield {"type": "created", "complaint": created}
+        yield from workflow.run_pipeline(created["id"], engine)
+
+    return _sse(gen())
 
 
 @app.get("/api/complaints/{cid}/run")

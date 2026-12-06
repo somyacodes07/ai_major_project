@@ -14,7 +14,11 @@ Open models don't all support strict JSON schemas, so this engine:
 
 from __future__ import annotations
 
+import base64
+import hashlib
+import hmac
 import json
+import os
 import re
 import secrets
 import time
@@ -240,11 +244,34 @@ class OpenAICompatEngine:
 SESSIONS: dict[str, dict] = {}
 LAST_ENGINE = None
 MAX_SESSIONS = 500
+_SECRET = os.getenv("SESSION_SECRET", "resolveai-stateless-session-key").encode("utf-8")
+
+
+def _encode_stateless(cfg: dict) -> str:
+    raw = json.dumps(cfg, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+    pad = hashlib.sha256(_SECRET).digest()
+    masked = bytes(b ^ pad[i % len(pad)] for i, b in enumerate(raw))
+    payload = base64.urlsafe_b64encode(masked).decode("ascii").rstrip("=")
+    sig = hmac.new(_SECRET, payload.encode("ascii"), hashlib.sha256).hexdigest()[:16]
+    return f"st_{payload}.{sig}"
+
+
+def _decode_stateless(token: str) -> dict | None:
+    if not token or not token.startswith("st_") or "." not in token:
+        return None
+    payload, sig = token[3:].split(".", 1)
+    expected = hmac.new(_SECRET, payload.encode("ascii"), hashlib.sha256).hexdigest()[:16]
+    if not hmac.compare_digest(sig, expected):
+        return None
+    padded = payload + "=" * (-len(payload) % 4)
+    masked = base64.urlsafe_b64decode(padded.encode("ascii"))
+    pad = hashlib.sha256(_SECRET).digest()
+    raw = bytes(b ^ pad[i % len(pad)] for i, b in enumerate(masked))
+    return json.loads(raw.decode("utf-8"))
 
 
 def build_engine(provider: str, api_key: str = "", model: str = "", base_url: str = ""):
     from .engines import ClaudeEngine, DemoEngine
-    import os
 
     if provider not in PROVIDERS:
         raise ValueError(f"Unknown provider '{provider}'")
@@ -252,17 +279,21 @@ def build_engine(provider: str, api_key: str = "", model: str = "", base_url: st
     if cfg["needs_key"] and not api_key.strip():
         raise ValueError(f"{cfg['label']} needs an API key")
     if provider == "demo":
-        return DemoEngine(delay=float(os.getenv("DEMO_DELAY", "0.9")))
-    if provider == "claude":
-        return ClaudeEngine(api_key=api_key.strip(), model=model or cfg["model"])
-    return OpenAICompatEngine(provider, api_key.strip(), model.strip(), base_url.strip())
+        eng = DemoEngine(delay=float(os.getenv("DEMO_DELAY", "0.9")))
+    elif provider == "claude":
+        eng = ClaudeEngine(api_key=api_key.strip(), model=model or cfg["model"])
+    else:
+        eng = OpenAICompatEngine(provider, api_key.strip(), model.strip(), base_url.strip())
+    eng._session_cfg = {"provider": provider, "api_key": api_key.strip(), "model": model.strip(), "base_url": base_url.strip()}
+    return eng
 
 
 def create_session(engine) -> str:
     if len(SESSIONS) >= MAX_SESSIONS:
         SESSIONS.pop(next(iter(SESSIONS)))
     global LAST_ENGINE
-    token = secrets.token_urlsafe(24)
+    cfg = getattr(engine, "_session_cfg", None)
+    token = _encode_stateless(cfg) if cfg else secrets.token_urlsafe(24)
     SESSIONS[token] = {"engine": engine, "created": time.time()}
     LAST_ENGINE = engine  # background automation uses the AI an agent picked most recently
     return token
@@ -270,4 +301,14 @@ def create_session(engine) -> str:
 
 def engine_for(token: str | None, default):
     s = SESSIONS.get(token or "")
-    return s["engine"] if s else default
+    if s:
+        return s["engine"]
+    cfg = _decode_stateless(token or "")
+    if cfg:
+        try:
+            eng = build_engine(**cfg)
+            SESSIONS[token] = {"engine": eng, "created": time.time()}
+            return eng
+        except Exception:
+            return default
+    return default

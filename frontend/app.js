@@ -43,8 +43,26 @@ function showTab(name) {
   if (name === "automation") pollAuto(true);
 }
 
+let STATELESS = false;
+const localStore = {
+  get() { try { return JSON.parse(sessionStorage.getItem("resolveai.cases") || "[]"); } catch { return []; } },
+  set(v) { try { sessionStorage.setItem("resolveai.cases", JSON.stringify(v.slice(0, 50))); } catch {} },
+};
+let localCases = localStore.get();
+function upsertLocal(c) {
+  if (!c || !c.id) return;
+  const idx = localCases.findIndex((x) => x.id === c.id);
+  if (idx >= 0) localCases[idx] = c;
+  else localCases.unshift(c);
+  localStore.set(localCases);
+}
+
 /* ---------- boot ---------- */
 (async function boot() {
+  try {
+    const h = await api("/api/health");
+    STATELESS = !!h.stateless;
+  } catch {}
   await initAI();
   SAMPLES = await api("/api/samples");
   $("#sampleList").innerHTML = SAMPLES.map((s, i) => `<li><button type="button" data-i="${i}">
@@ -54,7 +72,10 @@ function showTab(name) {
   $$("#sampleList button").forEach((b) => (b.onclick = () => { fillForm(SAMPLES[+b.dataset.i]); $$("#sampleList button").forEach((x) => x.classList.toggle("on", x === b)); }));
   $("#form").incident_date.value = new Date().toLocaleDateString("en-CA");
   refresh();
-  setInterval(refresh, 5000);
+  if (!STATELESS) {
+    setInterval(refresh, 5000);
+    setInterval(pollAuto, 3000);
+  }
   setInterval(tickSla, 1000);
 })();
 
@@ -72,9 +93,13 @@ $("#form").onsubmit = async (e) => {
 async function submitAndRun(data) {
   setBusy(true);
   try {
-    const c = await api("/api/complaints", { method: "POST", body: JSON.stringify(data) });
-    startCase(c);
-    await runStream(`/api/complaints/${c.id}/run${AI.token ? `?s=${AI.token}` : ""}`);
+    if (STATELESS) {
+      await runPostStream(`/api/complaints/run${AI.token ? `?s=${encodeURIComponent(AI.token)}` : ""}`, data);
+    } else {
+      const c = await api("/api/complaints", { method: "POST", body: JSON.stringify(data) });
+      startCase(c);
+      await runStream(`/api/complaints/${c.id}/run${AI.token ? `?s=${encodeURIComponent(AI.token)}` : ""}`);
+    }
   } catch (err) { toast("Could not send: " + err.message); }
   setBusy(false);
   refresh();
@@ -132,15 +157,49 @@ function startCase(c) {
     <div id="more"></div>`;
 }
 
+function handleStreamEvent(ev, redraft, doneCb) {
+  if (ev.type === "created") { upsertLocal(ev.complaint); startCase(ev.complaint); }
+  else if (ev.type === "stage_start") { setStep(ev.stage, "running", "working"); pending(ev); }
+  else if (ev.type === "stage_done") { setStep(ev.stage, "done", ev.meta.latency_ms > 5 ? (ev.meta.latency_ms / 1000).toFixed(1) + " s" : "done"); render(ev); }
+  else if (ev.type === "error") { setStep(ev.stage, "fail", "sent to a person"); toast("The AI step failed, so the complaint went straight to an agent."); }
+  else if (ev.type === "done") {
+    upsertLocal(ev.complaint);
+    setStep("human", "wait", "your turn");
+    handoff(ev.complaint, redraft);
+    refresh();
+    doneCb(ev.complaint);
+  }
+}
+
+async function runPostStream(url, payload, { redraft = false } = {}) {
+  const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+  if (!res.ok) throw new Error(await res.text());
+  const reader = res.body.getReader();
+  const dec = new TextDecoder();
+  let buf = "";
+  let finalCase = null;
+  while (true) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    buf += dec.decode(value, { stream: true });
+    const parts = buf.split("\n\n");
+    buf = parts.pop() || "";
+    for (const part of parts) {
+      const line = part.split("\n").find((l) => l.startsWith("data: "));
+      if (!line) continue;
+      const ev = JSON.parse(line.slice(6));
+      handleStreamEvent(ev, redraft, (c) => { finalCase = c; });
+    }
+  }
+  return finalCase;
+}
+
 function runStream(url, { redraft = false } = {}) {
   return new Promise((resolve) => {
     const es = new EventSource(url);
     es.onmessage = (m) => {
       const ev = JSON.parse(m.data);
-      if (ev.type === "stage_start") { setStep(ev.stage, "running", "working"); pending(ev); }
-      else if (ev.type === "stage_done") { setStep(ev.stage, "done", ev.meta.latency_ms > 5 ? (ev.meta.latency_ms / 1000).toFixed(1) + " s" : "done"); render(ev); }
-      else if (ev.type === "error") { setStep(ev.stage, "fail", "sent to a person"); toast("The AI step failed, so the complaint went straight to an agent."); }
-      else if (ev.type === "done") { es.close(); setStep("human", "wait", "your turn"); handoff(ev.complaint, redraft); refresh(); resolve(ev.complaint); }
+      handleStreamEvent(ev, redraft, (c) => { es.close(); resolve(c); });
     };
     es.onerror = () => { es.close(); resolve(null); };
   });
@@ -244,12 +303,23 @@ const fmtTime = (ts) => new Date(ts).toLocaleTimeString("en-IN", { hour: "2-digi
 /* ---------- refresh: summary, board, sent ---------- */
 async function refresh() {
   try {
-    const [s, list] = await Promise.all([api("/api/stats"), api("/api/complaints")]);
-    const waiting = s.by_status.AWAITING_APPROVAL || 0;
+    const [s, serverList] = await Promise.all([api("/api/stats"), api("/api/complaints")]);
+    let list = serverList;
+    if (STATELESS) {
+      const byId = new Map(localCases.map((c) => [c.id, c]));
+      for (const c of serverList) byId.set(c.id, c);
+      list = Array.from(byId.values()).sort((a, b) => (b.created_at || "").localeCompare(a.created_at || ""));
+      localCases = list;
+      localStore.set(localCases);
+    }
+    const waiting = STATELESS
+      ? list.filter((c) => c.status === "AWAITING_APPROVAL").length
+      : (s.by_status.AWAITING_APPROVAL || 0);
+    const total = STATELESS ? list.length : s.total;
     $("#awaitCount").textContent = waiting;
     $("#awaitCount").hidden = !waiting;
-    $("#summary").innerHTML = s.total
-      ? `<b>${s.total}</b> complaint${s.total > 1 ? "s" : ""} logged. ${s.open_p1 ? `<b class="red">${s.open_p1} critical</b> still open. ` : ""}<b>${waiting}</b> need${waiting === 1 ? "s" : ""} your approval. The AI took about <b>${s.avg_ai_seconds} s</b> per complaint${s.reclassified ? ` and re-sorted <b>${s.reclassified}</b> filed under the wrong issue` : ""}.${s.approved ? ` Agents edited <b>${s.edited_before_approval} of ${s.approved}</b> drafts before sending.` : ""}${s.sla_breached ? ` <b class="red">${s.sla_breached} missed the deadline.</b>` : ""}`
+    $("#summary").innerHTML = total
+      ? `<b>${total}</b> complaint${total > 1 ? "s" : ""} logged. ${s.open_p1 ? `<b class="red">${s.open_p1} critical</b> still open. ` : ""}<b>${waiting}</b> need${waiting === 1 ? "s" : ""} your approval. The AI took about <b>${s.avg_ai_seconds} s</b> per complaint${s.reclassified ? ` and re-sorted <b>${s.reclassified}</b> filed under the wrong issue` : ""}.${s.approved ? ` Agents edited <b>${s.edited_before_approval} of ${s.approved}</b> drafts before sending.` : ""}${s.sla_breached ? ` <b class="red">${s.sla_breached} missed the deadline.</b>` : ""}`
       : "No complaints yet. Log one to see it here.";
     renderBoard(list);
     if ($("#tab-outbox").classList.contains("active")) renderSent();
@@ -617,4 +687,3 @@ $("#remMin").onchange = () => autoPost("/api/automation/settings", { reminder_mi
 $("#digTime").onchange = () => autoPost("/api/automation/settings", { digest_time: $("#digTime").value }).then(() => { toast("Report time saved"); pollAuto(true); }).catch((e) => toast(e.message));
 
 pollAuto();
-setInterval(pollAuto, 3000);
